@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Result — Smart Grade Analyzer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="animated-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">Smart Grade Analyzer</div>
+    <div class="controls">
+      <button id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="card glass result-card">
+    <h1>Result Summary</h1>
+    <div class="row">
+      <div>
+        <p><strong>Name:</strong> {{ result.name }}</p>
+        <p><strong>Roll:</strong> {{ result.roll }}</p>
+        <p><strong>Total:</strong> {{ result.total }} / {{ result.max_total }}</p>
+        <p><strong>Percentage:</strong> {{ result.percentage }}%</p>
+        <p><strong>Grade:</strong> <span class="grade">{{ result.grade }}</span></p>
+      </div>
+      <div class="ai-overall">
+        <h3>Overall AI Advice</h3>
+        <p>{{ result.overall_feedback }}</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>Subject-wise (Current vs Predicted)</h2>
+      <canvas id="subjectChart" height="160"></canvas>
+
+      <div class="predictions">
+        {% for p in result.predictions %}
+          <div class="pred">
+            <div class="pred-title">{{ p.name }} — {{ p.mark }} → <strong>{{ p.predicted }}</strong></div>
+            <div class="pred-sugg">{{ p.suggestion }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="actions" style="margin-top:12px">
+      <a href="/" class="btn">Go Back</a>
+    </div>
+  </main>
+
+<script>
+// Dark mode toggle (persist)
+const toggle = document.getElementById('themeToggle');
+const root = document.documentElement;
+function setTheme(dark) {
+  if (dark) {
+    root.classList.add('dark');
+    toggle.textContent = '☀️';
+  } else {
+    root.classList.remove('dark');
+    toggle.textContent = '🌙';
+  }
+  localStorage.setItem('darkMode', dark ? '1' : '0');
+}
+toggle.addEventListener('click', () => {
+  setTheme(!root.classList.contains('dark'));
+});
+setTheme(localStorage.getItem('darkMode') === '1');
+
+// Chart data from server-rendered values
+const labels = [
+  {% for p in result.predictions %}"{{ p.name }}",{% endfor %}
+];
+const current = [
+  {% for p in result.predictions %}{{ p.mark }},{% endfor %}
+];
+const predicted = [
+  {% for p in result.predictions %}{{ p.predicted }},{% endfor %}
+];
+
+const ctx = document.getElementById('subjectChart').getContext('2d');
+const chart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Current',
+        data: current,
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        borderColor: 'rgba(255,255,255,0.25)',
+        borderWidth: 1
+      },
+      {
+        label: 'Predicted',
+        data: predicted,
+        backgroundColor: 'rgba(0,200,255,0.25)',
+        borderColor: 'rgba(0,200,255,0.6)',
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#fff' } }
+    },
+    scales: {
+      x: { ticks: { color: '#fff' } },
+      y: { beginAtZero: true, max: 100, ticks: { color: '#fff' } }
+    }
+  }
+});
+</script>
+</body>
+</html>

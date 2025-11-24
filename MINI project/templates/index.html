@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Smart Grade Analyzer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Animated background layers -->
+  <div id="animated-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">Smart Grade Analyzer</div>
+    <div class="controls">
+      <button id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="card glass">
+    <h1>Enter Student Details</h1>
+
+    <div class="messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <form method="POST" id="marksForm">
+      <label>Student Name
+        <input name="name" type="text" placeholder="e.g. Asha" required />
+      </label>
+
+      <label>Roll Number
+        <input name="roll" type="text" placeholder="e.g. 23A" required />
+      </label>
+
+      <fieldset>
+        <legend>Marks (0-100)</legend>
+        {% for subj in subjects %}
+        <label class="subject">
+          <span>{{ subj }}</span>
+          <input name="{{ subj.replace(' ','_').lower() }}" type="number" min="0" max="100" step="0.1" required />
+        </label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Calculate</button>
+        <button type="reset" class="btn">Reset</button>
+      </div>
+    </form>
+
+    <footer class="muted">
+      Built-in local AI predictions • Change background or connect a real AI model in <code>app.py</code>.
+    </footer>
+  </main>
+
+<script>
+// Dark mode toggle (persist in localStorage)
+const toggle = document.getElementById('themeToggle');
+const root = document.documentElement;
+function setTheme(dark) {
+  if (dark) {
+    root.classList.add('dark');
+    toggle.textContent = '☀️';
+  } else {
+    root.classList.remove('dark');
+    toggle.textContent = '🌙';
+  }
+  localStorage.setItem('darkMode', dark ? '1' : '0');
+}
+toggle.addEventListener('click', () => {
+  setTheme(!root.classList.contains('dark'));
+});
+// initialize
+setTheme(localStorage.getItem('darkMode') === '1');
+</script>
+</body>
+</html>
